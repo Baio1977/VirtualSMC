@@ -42,9 +42,12 @@ void ACPIBattery::getStringFromArray(OSArray *array, uint32_t index, char *dst, 
 }
 
 bool ACPIBattery::getBatteryInfo(BatteryInfo &bi, bool extended) {
-	OSObject *object = nullptr;
-	if (device->evaluateObject(extended ? AcpiBatteryInformationEx : AcpiBatteryInformation, &object) != kIOReturnSuccess)
-		return false;
+    if (extended && checkKernelArgument("-smcbnobix"))
+        return false;
+
+    OSObject *object = nullptr;
+    if (device->evaluateObject(extended ? AcpiBatteryInformationEx : AcpiBatteryInformation, &object) != kIOReturnSuccess)
+        return false;
 
 	OSArray *info = OSDynamicCast(OSArray, object);
 	if (!info) {
